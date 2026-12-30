@@ -104,3 +104,10 @@ test('a shop from the previous version opens and keeps its data', () => {
   const old = new DatabaseSync(path.join(dir, 'shop.db')); old.exec("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT INTO settings VALUES ('seeded','1'),('brand','محلي'),('theme','blue'); CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT NOT NULL, icon TEXT NOT NULL, color TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0); INSERT INTO categories VALUES (1,'قديم','box','#112233',0)"); old.close();
   const db = require('../lib/db').open(dir, { password: 'x' }); assert.equal(db.categories()[0].image, ''); assert.equal(db.settings().brand, 'محلي'); assert.equal(db.slides().length, 3); db.close();
 });
+test('ADMIN_PASSWORD added after the first run takes over; dashboard changes survive restarts', () => {
+  const { open } = require('../lib/db'), { checkPassword, hashPassword } = require('../lib/util'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shop-')); dirs.push(dir);
+  const start = (password, check, then) => { const db = open(dir, { password }); assert.ok(checkPassword(check || db.firstPassword, db.settings().password)); then?.(db); db.close(); };
+  start(undefined, null); // generated
+  start(' from-host-1 ', 'from-host-1', (db) => db.setSetting('password', hashPassword('from-dashboard')));
+  start('from-host-1', 'from-dashboard'); start('from-host-2', 'from-host-2');
+});
