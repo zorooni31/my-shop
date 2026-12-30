@@ -1,0 +1,12 @@
+{
+  "name": "general-shop",
+  "version": "2.0.0",
+  "private": true,
+  "description": "متجر عام مع لوحة تحكم",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "reset-password": "node --disable-warning=ExperimentalWarning reset-password.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  }
+}
